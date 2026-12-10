@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>How to be a Bomber</title>
+<meta name="claude:search" content="How to be a Bomber，給學生練習邏輯閘運算的接線小遊戲。有四種玩法：單一輸出 0 或 1、用多個輸出燈組成目標數字（半加器、全加器）、題目隨機產生的無盡模式，以及對戰電腦的炸彈客與拆彈專家模式（剪刀、拳頭、致盲，五戰三勝）。拖曳整個邏輯閘就能接線，答錯會爆炸起火，答對會噴出彩色讚。外觀像電路板，類似 logic gate puzzle。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eaf1f2;--card:#fbfdfd;--tx:#14222b;--mut:#8a98a3;--ln:#b4c4ca;--ac:#0f7c8a;--hi:#e08a1e;--ok:#17874f;--bad:#c23b3b;--btn:#0f7c8a;--bt:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a20;--card:#16262e;--tx:#e4eef0;--mut:#6f8590;--ln:#2d4652;--ac:#46c2d1;--hi:#f2a63a;--ok:#4fcf8a;--bad:#ef7676;--btn:#46c2d1;--bt:#0e1a20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a20;--card:#16262e;--tx:#e4eef0;--mut:#6f8590;--ln:#2d4652;--ac:#46c2d1;--hi:#f2a63a;--ok:#4fcf8a;--bad:#ef7676;--btn:#46c2d1;--bt:#0e1a20;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:14px;background:var(--bg);color:var(--tx);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.4rem;margin:0 0 .6rem}
+h2{font-size:1.1rem;margin:1rem 0 .6rem}
+[hidden]{display:none!important}
+.bar{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:.5rem}
+.bar b{font-size:1.15rem}
+.t{color:var(--hi)}
+svg{width:100%;height:auto;display:block;background:var(--card);border:2px solid var(--ln);border-radius:10px;touch-action:none;user-select:none;background-image:radial-gradient(var(--ln) 1px,transparent 1px);background-size:20px 20px}
+svg text{fill:var(--tx);font:600 15px ui-monospace,Menlo,Consolas,monospace;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node{fill:var(--card);stroke:var(--ac);stroke-width:2.5}
+.node.hv{stroke:var(--hi);stroke-width:5}
+.on{fill:var(--hi);stroke:var(--hi)}
+.on+text{fill:#14222b}
+.hit{fill:transparent;cursor:grab}
+.wire{fill:none;stroke-width:4;stroke-linecap:round;pointer-events:none}
+.wn{stroke:var(--ac)}.w0{stroke:var(--mut)}.w1{stroke:var(--hi)}
+.wh{fill:none;stroke:transparent;stroke-width:22;cursor:pointer}
+#msg{min-height:1.6em;margin:.6rem 0;font-weight:600}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.btns{display:flex;gap:.6rem;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:.55rem 1.2rem;border-radius:8px;border:2px solid var(--btn);background:var(--btn);color:var(--bt);cursor:pointer}
+button.alt{background:transparent;color:var(--btn)}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.menu{display:grid;gap:.8rem}
+.menu button{text-align:left;padding:1rem 1.2rem;background:var(--card);color:var(--tx);border-color:var(--ac)}
+.menu small{display:block;font-weight:400;color:var(--mut)}
+.ref{color:var(--mut);font-size:.9rem;margin-top:.8rem}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.p{position:fixed;margin:-.6em 0 0 -.6em;line-height:1;animation:fly 1.5s ease-out both}
+@keyframes fly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}10%{opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.boom{animation-name:boom}
+@keyframes boom{0%{transform:scale(.1);opacity:1}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.flash{position:fixed;inset:0;background:#fff;animation:fl .5s ease-out both}
+@keyframes fl{from{opacity:.85}to{opacity:0}}
+.shake{animation:sk .6s}
+@keyframes sk{10%,50%,90%{transform:translate(-8px,2px) rotate(-1deg)}30%,70%{transform:translate(8px,-2px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+.snip{animation-name:snip}
+@keyframes snip{0%{transform:scale(.4) rotate(-40deg);opacity:0}15%{opacity:1}30%{transform:scale(1.3) rotate(20deg)}45%{transform:scale(1.3) rotate(-20deg)}60%{transform:scale(1.3) rotate(20deg)}100%{transform:scale(1.3) rotate(0);opacity:0}}
+.fist{animation-name:fist}
+@keyframes fist{0%{transform:translateY(-140px) scale(2.2);opacity:0}25%{opacity:1}45%{transform:translateY(0) scale(1)}55%{transform:translateY(0) scale(1.5)}100%{transform:translateY(0) scale(1);opacity:0}}
+.cut{stroke-dasharray:8 12;opacity:.5}
+.cap{position:fixed;left:50%;top:42%;display:flex;flex-direction:column;align-items:center;gap:14px;animation:capin 2.6s ease-out both}
+.cap img{width:min(260px,60vw);height:auto;display:block}
+.cap p{margin:0;padding:.2em .8em;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(26px,6vw,46px);font-weight:700;white-space:nowrap}
+@keyframes capin{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}12%{transform:translate(-50%,-50%) scale(1.05);opacity:1}20%{transform:translate(-50%,-50%) scale(1)}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.qc{fill:none;stroke:var(--ac);stroke-width:3}
+.tgt{opacity:.5}
+#vt{font-size:2.6rem;line-height:1}
+#vrole{font-size:1.5rem}
+.dotc{fill:var(--hi)}
+.rd{color:var(--bad)}.bl{color:#2563eb}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bl{color:#6aa9ff}}
+:root[data-theme="dark"] .bl{color:#6aa9ff}
+.cap p.bl{color:#5aa9ff}
+.cap p.rd{color:#ff7a7a}
+.cap p.big{font-size:clamp(40px,10vw,96px)}
+button.sel{background:var(--hi);border-color:var(--hi);color:#14222b}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ttl">How to be a Bomber</h1>
+<section id="menu">
+<h2>選擇玩法</h2>
+<div class="menu">
+<button data-m="s"><b>單一輸出</b><small>接出 0 或 1，共 5 關</small></button>
+<button data-m="m"><b>多位元數字</b><small>用多個輸出燈組成目標數字，包含半加器和全加器，共 4 關</small></button>
+<button data-m="e"><b>無盡模式</b><small>題目隨機產生，答對就出下一題，可以一直玩下去</small></button>
+<button data-m="v"><b><span class="rd">炸彈客</span> vs <span class="bl">拆彈專家</span></b><small>對戰電腦，每回合 15 秒，五戰三勝</small></button>
+</div>
+</section>
+<section id="game" hidden>
+<div class="bar"><span id="b1">關卡 <b id="lv"></b></span><span id="b2">分數 <b id="sc"></b></span><span><span id="tgl"></span> <b id="tg" class="t"></b></span></div>
+<div class="bar" id="vsbar" hidden><span>身分 <b id="vrole"></b></span><span>第 <b id="vr"></b> / 5 回合</span><span>你 <b id="vp">0</b> : <b id="vc">0</b> 電腦</span><span>倒數 <b id="vt"></b></span><span id="vst" class="t"></span></div>
+<svg id="board" viewBox="0 0 700 440" role="img" aria-label="邏輯閘接線畫板"></svg>
+<p id="msg" aria-live="polite"></p>
+<div class="btns" id="vtools" hidden><button data-t="cut">✂ 剪刀 [1]</button><button data-t="fist">👊 拳頭 [2]</button><button data-t="blind">🌀 致盲 [3]（一局一次）</button></div>
+<div class="btns"><button id="chk">檢查</button><button id="clr" class="alt">清除接線</button><button id="nxt" hidden>下一關</button><button id="skip" class="alt" hidden>換一題</button><button id="home" class="alt">換玩法</button></div>
+<p class="ref">操作：按住任何一個輸入開關或邏輯閘，拖到另一個閘上放開就會接線；點線可以拆線。每個閘的輸入和輸出都要用到。</p>
+<p class="ref" id="ref"></p>
+</section>
+</main>
+<div id="fx"></div>
+<script>
+const S=[{i:[1,0],g:["AND"],o:1,t:0},{i:[1,0],g:["OR"],o:1,t:1},{i:[1,1],g:["AND","NOT"],o:1,t:0},{i:[1,0,1],g:["OR","AND"],o:1,t:0},{i:[1,0,1],g:["XOR","NOT","AND"],o:1,t:1}];
+const M=[{i:[1,1],g:["XOR","AND"],o:2,t:2},{i:[1,0],g:["XOR","AND"],o:2,t:1},{i:[1,0,1],g:["OR","NOT","AND"],o:3,t:5},{i:[1,0,1],g:["XOR","AND","XOR","AND","OR"],o:2,t:2}];
+const MODE={s:{lv:S},m:{lv:M}};
+const GP={1:[[350,220]],2:[[220,140],[480,300]],3:[[220,140],[350,300],[480,140]],4:[[200,100],[200,340],[420,110],[420,330]],5:[[200,100],[200,340],[350,220],[490,110],[490,330]]};
+const F={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b,NOT:a=>a?0:1};
+const HELP={AND:"AND：兩個都是 1 才輸出 1",OR:"OR：只要有一個 1 就輸出 1",NOT:"NOT：0 變 1、1 變 0",XOR:"XOR：兩個不同才輸出 1"};
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("board"),fx=document.getElementById("fx"),$=id=>document.getElementById(id);
+const Q=matchMedia("(prefers-reduced-motion:reduce)").matches?.3:1,R=(a,b)=>a+Math.random()*(b-a);
+let mode,L=0,score=0,tries=0,nodes=[],wires=[],drag=null,tmp=null,done=false,shown=null,E=null,solved=0;
+const cur=()=>mode=="e"||mode=="v"?E:MODE[mode].lv[L];
+function gen(kk){
+ const k=kk||Math.min(1+(solved>>1),5),ni=k<3?2:3,o=k>1&&Math.random()<.35?2:1,
+  ops=Array.from({length:k},()=>["AND","OR","NOT","XOR"][Math.floor(R(0,4))]),
+  iv=Array.from({length:ni},()=>Math.random()<.5?1:0),val={};
+ iv.forEach((v,i)=>val["I"+i]=v);
+ let un=[],W=[];
+ for(let i=0;i<k;i++){
+  const pool=iv.map((_,x)=>"I"+x).concat(ops.slice(0,i).map((_,j)=>"G"+j)),np=ops[i]=="NOT"?1:2,pick=[];
+  if(un.length>=o)pick.push(un[0]);
+  while(pick.length<np){const c=pool[Math.floor(R(0,pool.length))];if(!pick.includes(c))pick.push(c)}
+  un=un.filter(x=>!pick.includes(x));un.push("G"+i);
+  val["G"+i]=F[ops[i]](...pick.map(s=>val[s]));W.push(...pick.map((s,p)=>({from:s,to:"G"+i,pin:p})));
+ }
+ un.forEach((id,j)=>W.push({from:id,to:"O"+j,pin:0}));
+ return{i:iv,g:ops,o:un.length,t:un.reduce((a,id)=>a*2+val[id],0),w:W}
+}
+const N=id=>nodes.find(n=>n.id==id);
+const wt=(id,p)=>wires.find(w=>w.to==id&&w.pin==p&&!w.cut);
+const ev=id=>{const n=N(id);return n.k=="IN"?n.v:n.k=="O"?ev(wt(id,0).from):F[n.op](...n.pins.map((_,i)=>ev(wt(id,i).from)))};
+const outPos=n=>n.k=="IN"?[n.x+22,n.y]:[n.x+40,n.y];
+const path=(a,b)=>`M${a[0]} ${a[1]}C${a[0]+60} ${a[1]} ${b[0]-60} ${b[1]} ${b[0]} ${b[1]}`;
+function mk(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function tx(s,x,y){mk("text",{x,y}).textContent=s}
+function say(s,c){$("msg").textContent=s;$("msg").className=c||""}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+function draw(){
+ svg.textContent="";tmp=null;
+ wires.forEach((w,i)=>{const a=outPos(N(w.from)),b=N(w.to).pins[w.pin];
+  mk("path",{d:path(a,b),class:"wire "+(w.val==null?"wn":"w"+w.val)+(w.cut?" cut":"")});
+  mk("path",{d:path(a,b),class:"wh","data-w":i})});
+ const no=cur().o;
+ nodes.forEach(n=>{
+  if(n.k=="IN"){mk("circle",{cx:n.x,cy:n.y,r:22,class:"node"+(n.v?" on":""),"data-v":n.id});tx(n.label+"="+n.v,n.x,n.y);mk("circle",{cx:n.x,cy:n.y,r:34,class:"hit","data-n":n.id})}
+  else if(n.k=="G"){mk("rect",{x:n.x-40,y:n.y-28,width:80,height:56,rx:10,class:"node","data-v":n.id});if(blindNow()){mk("circle",{cx:n.x,cy:n.y,r:20,class:"qc"});tx("?",n.x,n.y)}else tx(n.op,n.x,n.y);mk("rect",{x:n.x-52,y:n.y-40,width:104,height:80,class:"hit","data-n":n.id})}
+  else{mk("circle",{cx:n.x,cy:n.y,r:24,class:"node"+(shown&&shown[n.j]==1?" on":""),"data-v":n.id});if(shown)tx(shown[n.j],n.x,n.y);else{mk("text",{x:n.x,y:n.y,class:"tgt"}).textContent=(cur().t>>(no-1-n.j))&1;tx("目標",n.x,n.y+42)}tx(no==1?"輸出":"位值 "+2**(no-1-n.j),n.x,n.y-40);mk("circle",{cx:n.x,cy:n.y,r:38,class:"hit","data-n":n.id})}
+ });
+}
+function reset(){wires.forEach(w=>w.val=null);shown=null;say("");draw()}
+function dep(a,b){return wires.some(w=>w.to==a&&(w.from==b||dep(w.from,b)))}
+function connect(f,t,y){
+ const n=N(t);
+ if(n.k=="IN"||f==t||dep(f,t)){say(n.k=="IN"?"輸入開關不能當接收端。":"線不能接成迴圈，請換一個接法。","bad");draw();return}
+ let p=n.pins.findIndex((_,i)=>!wt(t,i));
+ if(p<0)p=n.pins.reduce((b,q,i)=>Math.abs(q[1]-y)<Math.abs(n.pins[b][1]-y)?i:b,0);
+ wires=wires.filter(w=>!(w.to==t&&w.pin==p));wires.push({from:f,to:t,pin:p});reset();vsCheck()}
+function start(){
+ const lv=cur();nodes=[];wires=[];done=false;tries=0;shown=null;
+ lv.i.forEach((v,i)=>nodes.push({id:"I"+i,k:"IN",v,x:70,y:440*(i+1)/(lv.i.length+1),label:"ABC"[i]}));
+ GP[lv.g.length].forEach(([cx,cy],i)=>{const op=lv.g[i];{const g={id:"G"+i,k:"G",op,x:cx,y:cy};setPins(g);nodes.push(g)}});
+ for(let j=0;j<lv.o;j++){const y=440*(j+1)/(lv.o+1);nodes.push({id:"O"+j,k:"O",j,x:640,y,pins:[[616,y]]})}
+ $("lv").textContent=mode=="e"||mode=="v"?"第 "+(solved+1)+" 題":(L+1)+" / "+MODE[mode].lv.length;$("sc").textContent=score;$("tg").textContent=lv.t;$("tgl").textContent=lv.o>1?"目標數字":"目標輸出";$("skip").hidden=mode!="e";$("ttl").hidden=mode=="v";if(mode!="v"){stopVs();$("vsbar").hidden=true;$("vtools").hidden=true;$("b1").hidden=false;$("b2").hidden=false;$("chk").hidden=false;$("clr").hidden=false}
+ const w=[...new Set(lv.g)].map(o=>HELP[o]);
+ if(lv.o>1)w.push("輸出燈由上到下的位值是 "+Array.from({length:lv.o},(_,j)=>2**(lv.o-1-j)).join("、")+"，亮燈的位值加起來要等於目標數字。");
+ $("ref").textContent=w.join("　");
+ $("nxt").hidden=true;$("chk").disabled=false;$("clr").disabled=false;say("");draw()}
+function P(t,o){const e=document.createElement("span"),s=e.style,w=o.w||0;e.className="p "+(o.c||"");e.textContent=t;
+ s.left=o.x+"px";s.top=o.y+"px";s.fontSize=o.s+"px";s.setProperty("--dx",o.dx+"px");s.setProperty("--dy",o.dy+"px");s.setProperty("--r",o.r+"deg");s.animationDuration=o.d+"s";s.animationDelay=w+"s";if(o.f)s.filter=o.f;
+ fx.appendChild(e);setTimeout(()=>e.remove(),(o.d+w)*1000+150)}
+function geo(){const r=svg.getBoundingClientRect();return{r,cx:r.left+r.width/2,cy:r.top+r.height/2,m:Math.min(innerWidth,innerHeight)}}
+function fail(){
+ const{r,cx,cy,m}=geo();
+ svg.classList.remove("shake");void svg.offsetWidth;svg.classList.add("shake");
+ const f=document.createElement("div");f.className="flash";fx.appendChild(f);setTimeout(()=>f.remove(),600);
+ P("💥",{x:cx,y:cy,s:Math.min(r.width,340),dx:0,dy:0,r:0,d:.9,c:"boom"});
+ const ps=[...svg.querySelectorAll("path.wire")],ctm=svg.getScreenCTM();
+ if(ps.length)ps.forEach(p=>{const len=p.getTotalLength();for(let i=0;i<=10;i++){const t=i/10,wg=1-Math.abs(t-.5)*2;if(Math.random()>.35+wg*.65)continue;const q=p.getPointAtLength(t*len);P("🔥",{x:ctm.a*q.x+ctm.e,y:ctm.d*q.y+ctm.f,s:12+wg*48,dx:R(-8,8),dy:-R(15,50)*(.4+wg),r:R(-10,10),d:R(.9,1.4),w:Math.abs(t-.5)*.7+R(0,.15)})}});
+ else for(let i=0;i<6;i++){const g=1-i/6;P("🔥",{x:cx+R(-60,60)*(1.2-g),y:cy,s:12+g*48,dx:R(-10,10),dy:-R(15,50)*(.4+g),r:0,d:R(.9,1.4),w:i*.1})}
+ for(let i=0;i<Math.ceil(40*Q);i++)P("🖕",{x:R(.03,.97)*innerWidth,y:innerHeight+30,s:R(36,64),dx:0,dy:-R(.45,1.1)*innerHeight,r:0,d:R(1.3,2.2),w:R(.7,1.9),f:"hue-rotate(-40deg) saturate(5) drop-shadow(0 0 6px red)"});
+}
+function win(){
+ const{cx,cy,m}=geo();
+ for(let i=0;i<Math.ceil(44*Q);i++){const a=R(0,6.283),d=R(.2,1)*m*.6;P("👍",{x:cx,y:cy,s:R(30,60),dx:Math.cos(a)*d*1.3,dy:Math.sin(a)*d-40,r:R(-60,60),d:R(1.1,1.9),w:R(0,.5),f:"hue-rotate("+Math.round(R(0,360))+"deg) saturate(2)"})}
+}
+function check(){
+ if(done)return;
+ const gs=nodes.filter(n=>n.k=="G"),os=nodes.filter(n=>n.k=="O");
+ const miss=gs.some(g=>g.pins.some((_,i)=>!wt(g.id,i)))?"還有閘的輸入沒接線":gs.some(g=>!wires.some(w=>w.from==g.id))?"有閘的輸出沒用到":os.some(o=>!wt(o.id,0))?"還有輸出燈沒接線":"";
+ if(miss){tries++;say(miss+"，沒接完不算數！","bad");fail();return}
+ const bits=os.map(o=>ev(o.id)),v=bits.reduce((a,b)=>a*2+b,0),t=cur().t;
+ wires.forEach(w=>w.val=ev(w.from));shown=bits;draw();
+ if(v==t){
+  score+=Math.max(10-2*tries,2);if(mode=="e")solved++;$("sc").textContent=score;done=true;$("chk").disabled=true;$("clr").disabled=true;
+  const last=mode!="e"&&L==MODE[mode].lv.length-1;
+  say(last?"這個玩法全部通關！總分 "+score+" 分。":"答對了！輸出是 "+v+"。","ok");
+  $("nxt").textContent=last?"回選單":mode=="e"?"下一題":"下一關";$("nxt").hidden=false;win();
+ }else{tries++;say("輸出是 "+v+"，目標是 "+t+"。拆線重接看看。","bad");fail()}
+}
+svg.addEventListener("pointerdown",e=>{
+ if(done)return;const d=e.target.dataset;
+ if(V.on&&V.role=="d"){tool(d);return}
+ if(d.w!=null){wires.splice(+d.w,1);reset()}
+ else if(d.n&&N(d.n).k!="O"){drag={from:d.n};svg.setPointerCapture(e.pointerId);move(e)}
+});
+function move(e){
+ if(!drag)return;
+ if(!tmp)tmp=mk("path",{class:"wire wn",opacity:.6});
+ tmp.setAttribute("d",path(outPos(N(drag.from)),pt(e)));
+ const h=document.elementFromPoint(e.clientX,e.clientY),id=h&&h.dataset.n;
+ svg.querySelectorAll("[data-v]").forEach(s=>s.classList.toggle("hv",s.dataset.v==id&&id!=drag.from))}
+svg.addEventListener("pointermove",move);
+svg.addEventListener("pointerup",e=>{
+ if(!drag)return;
+ const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.dataset,f=drag.from;drag=null;
+ if(d&&d.n)connect(f,d.n,pt(e)[1]);else draw()});
+svg.addEventListener("pointercancel",()=>{drag=null;draw()});
+$("chk").onclick=check;
+const V={on:false,act:false};let blindUntil=0;
+const blindNow=()=>mode=="v"&&V.role=="b"&&performance.now()<blindUntil;
+const sc=(x,y)=>{const m=svg.getScreenCTM();return[m.a*x+m.e,m.d*y+m.f]};
+function setPins(n){n.pins=n.op=="NOT"?[[n.x-40,n.y]]:[[n.x-40,n.y-14],[n.x-40,n.y+14]]}
+function stopVs(){V.act=false;V.on=false;clearInterval(V.iv);clearTimeout(V.tm)}
+function vbar(){$("vr").textContent=V.round;$("vp").textContent=V.p;$("vc").textContent=V.c;$("vrole").textContent=V.role=="b"?"炸彈客":"拆彈專家";$("vrole").className=V.role=="b"?"rd":"bl";$("vt").textContent="15.0";$("vst").textContent=""}
+function vsInit(){V.on=true;V.p=0;V.c=0;V.round=1;V.role=Math.random()<.5?"b":"d";prep()}
+function prep(){
+ E=gen(2);start();done=true;blindUntil=0;V.act=false;V.phase="ready";
+ $("vsbar").hidden=false;$("b1").hidden=true;$("b2").hidden=true;$("chk").hidden=true;$("clr").hidden=true;$("vtools").hidden=true;vbar();
+ const b=V.role=="b";
+ say("第 "+V.round+" 回合：你是"+(b?"炸彈客":"拆彈專家")+"。"+(b?"15 秒內接線，讓輸出等於目標，炸彈就會引爆；電腦會剪線、錘閘、致盲來干擾你。":"15 秒內阻止電腦接線；選工具後點線或邏輯閘，時間到就算你拆彈成功。"));
+ $("nxt").hidden=true;cap("你是"+(b?"炸彈客":"拆彈專家"),null,"big "+(b?"rd":"bl"),2000);clearTimeout(V.tm);V.tm=setTimeout(()=>{if(V.on&&V.phase=="ready")startRound()},2000)}
+function vsNext(){
+ if(V.phase=="ready")startRound();
+ else if(V.phase=="over"){V.round++;V.role=V.role=="b"?"d":"b";prep()}
+ else $("home").onclick()}
+function startRound(){
+ const n=performance.now();done=false;V.act=true;V.phase="run";V.t0=n;V.cd={cut:0,fist:0};V.blindUsed=false;V.aiBlind=0;blindUntil=0;V.tool="cut";
+ V.ai={next:n+R(1500,2500),blindAt:n+R(3000,9000),cutAt:n+R(3000,5000)};
+ $("nxt").hidden=true;$("vtools").hidden=V.role!="d";tsel();say(V.role=="b"?"開始接線！":"選工具，再點線或邏輯閘。");
+ clearInterval(V.iv);V.iv=setInterval(tick,100)}
+function tsel(){document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("sel",b.dataset.t==V.tool))}
+function tick(){
+ if(!V.act)return;
+ const now=performance.now(),left=15-(now-V.t0)/1000;
+ $("vt").textContent=Math.max(left,0).toFixed(1);
+ $("vst").textContent=blindNow()?"你被致盲了！":V.role=="d"&&now<V.aiBlind?"電腦被致盲":"";
+ document.querySelectorAll("[data-t]").forEach(b=>b.disabled=b.dataset.t=="blind"?V.blindUsed:now<V.cd[b.dataset.t]);
+ if(left<=0){endRound("def");return}
+ aiAct(now)}
+function solvedNow(){
+ const gs=nodes.filter(n=>n.k=="G"),os=nodes.filter(n=>n.k=="O");
+ if(gs.some(g=>g.pins.some((_,i)=>!wt(g.id,i))||!wires.some(w=>w.from==g.id&&!w.cut))||os.some(o=>!wt(o.id,0)))return false;
+ return os.map(o=>ev(o.id)).reduce((a,b)=>a*2+b,0)==cur().t}
+function vsCheck(){if(V.on&&V.act&&solvedNow())endRound("bomb")}
+function aiAct(now){
+ if(V.role=="b"){
+  if(!V.blindUsed&&now>=V.ai.blindAt)doBlind();
+  if(now>=V.ai.next){
+   V.ai.next=now+R(2000,3400);
+   const ws=wires.filter(w=>!w.cut),gs=nodes.filter(n=>n.k=="G");
+   if(ws.length&&now>=V.ai.cutAt&&Math.random()<.5){V.ai.cutAt=now+R(4500,6500);cutWire(wires.indexOf(ws[Math.floor(R(0,ws.length))]))}
+   else hammer(gs[Math.floor(R(0,gs.length))].id)}
+ }else if(now>=V.ai.next){
+  const m=cur().w.find(w=>!wires.some(x=>x.from==w.from&&x.to==w.to&&x.pin==w.pin&&!x.cut));
+  V.ai.next=1e12;
+  if(m)aiWire(m);else V.ai.next=now+800}
+}
+function aiWire(m){
+ const s=performance.now();
+ const f=now=>{
+  if(!V.act)return;
+  const a=outPos(N(m.from)),b=N(m.to).pins[m.pin],k=Math.min((now-s)/450,1),e=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+  draw();mk("path",{d:path(a,e),class:"wire wn",opacity:.7});mk("circle",{cx:e[0],cy:e[1],r:8,class:"dotc"});
+  if(k<1)requestAnimationFrame(f);
+  else{wires=wires.filter(x=>!(x.to==m.to&&x.pin==m.pin));wires.push({from:m.from,to:m.to,pin:m.pin});V.ai.next=performance.now()+R(630,1230)*(performance.now()<V.aiBlind?2:1);reset();vsCheck()}};
+ requestAnimationFrame(f)}
+function doBlind(){
+ if(V.blindUsed)return;V.blindUsed=true;const n=performance.now();
+ if(V.role=="b"){blindUntil=n+5000;draw();setTimeout(draw,5050)}else V.aiBlind=n+5000}
+function tool(d){
+ const now=performance.now();
+ if(V.tool=="cut"&&d.w!=null&&now>=V.cd.cut){V.cd.cut=now+1000;cutWire(+d.w)}
+ else if(V.tool=="fist"&&d.n&&N(d.n).k=="G"&&now>=V.cd.fist){V.cd.fist=now+1000;hammer(d.n)}}
+function cutWire(i){
+ const w=wires[i];if(!w||w.cut)return;w.cut=true;draw();
+ const p=svg.querySelectorAll("path.wire")[i],q=p.getPointAtLength(p.getTotalLength()/2),[x,y]=sc(q.x,q.y);
+ P("✂️",{x,y,s:60,dx:0,dy:0,r:0,d:.6,c:"snip"});
+ setTimeout(()=>{wires=wires.filter(v=>v!==w);reset()},600)}
+function hammer(id){
+ const n=N(id),[sx,sy]=sc(n.x,n.y);
+ P("👊",{x:sx,y:sy,s:80,dx:0,dy:0,r:0,d:.7,c:"fist"});
+ let x,y,t=0;
+ do{x=R(190,520);y=R(70,370);t++}while(t<30&&nodes.some(m=>m.k=="G"&&m.id!=id&&Math.hypot(m.x-x,m.y-y)<120));
+ if(V.role=="d")V.ai.next=Math.max(V.ai.next,performance.now()+1000);
+ setTimeout(()=>{const x0=n.x,y0=n.y,s=performance.now();
+  const f=now=>{const k=Math.min((now-s)/300,1);n.x=x0+(x-x0)*k;n.y=y0+(y-y0)*k;setPins(n);draw();if(k<1&&V.act)requestAnimationFrame(f)};
+  requestAnimationFrame(f)},280)}
+const IMG="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACzAPADASIAAhEBAxEB/8QAHAAAAQQDAQAAAAAAAAAAAAAAAAIFBgcBAwQI/8QAPBAAAQMDAwEGAwUHBAIDAAAAAQACAwQFEQYSITEHExRBUWEiUnEVIzJCgQgkYpGhwdEWM3KxJXMXNJL/xAAbAQABBQEBAAAAAAAAAAAAAAAAAQIDBAUGB//EACgRAAICAgICAQQCAwEAAAAAAAABAgMEEQUhEjETFCIyQQZRFSNhM//aAAwDAQACEQMRAD8A9UoQhAAhCEACEIQAIQjKNgCEZ9kguASbAWhaJamKBu6WVkY65ecJrqtX2OkBMlzp+Pldu/6UU764+2OUW/SHtCiTu0iwtdtbPO8/wwkrDe02weclUPrAVD9fj715If8ADP8AolyFGIe0TT0xAFaW5+ZhCdaS/WyuOKeugefQPGU+OVVLqMkMcJL2hyQkB4Pmlg5CsJpjQQhCUAQhCABCEIAEIQgAQhCABCEIAEIQgAQhCABCFjlAGUkuWqqq4aSF808jY4owXOe44ACrDUHaPV3mR9FYd0FN0dVuHLx/CFSzM2rGj5TZLVVKx6iTW/a1tGnyYqicyVJHwwRfE8+3soXcNfX26Ai3xx0ETjw4gOkH8+Ex0Nnw4yPJklecve7kvPqSniGnhhGXuYwDjk4C4nP/AJLbY3Cjpf8ADXp4+MfyGx1BWXJ5kr6ueoJ675Dg/p0XVFYqePAETcfRdZu9qhOJLhRNI9ZQkjUVjJwLrRZ/9oXOW5GZY/J7NCEIQWkhItEQ6MaPdK+zGu67U4U74aqISwTRzRno9jgWn9VubC7yaVmWX2wlqbex7nEZXWiI/lC5ZrJFt4GPccKSOpn4/CVyV8sFDCZaqWOGMdXSENA/VS051zlqDexv+uS0xpprnfLQQaSskLB1jkO5pH6qT2btMhe9kF1g8M88d43liiU2rNOA7TdqQcfOm+pvunKkki60WcfOumwuVzaXuSbRUuw6Z+i8qWshrImzU8jZI3dHNOQVvz7Kj7HqCqsshqLRWR1MBwZIWu3NI/srT01qyi1FTboSY52D7yF34mn/AAu3wOVhkrUupGNfiyqf9ofkJId7pQWrsrAhCE4AQhCABCEFAAjPKwUBAGUIQUACFhz2sGXEAe61uqYRG6TvGbG9XZ4CTYGzK0VtbBQ0slTUStihjbue9x4ATdDcZ7rI4UeY4Gnb3pHLj7eyrLtBul1uVbDZJpmikY4vkLfhdJjoD7Ktl3qmtzJKoeclE5tTasq9bVfc0++K1xu+BnTvj8x9vZbrZbmwhuBgAYGPJa7VbmQsbhoGOMY4T/TwDA4Xk/L8tLIk9s6TGxlUjjq5xbqGWqLCWxtLuPVeZ7hqGsqLhUy1VbN3rpHZy8469ML1XU0EdXSPp5AS14wqzuHYRY625S1spm+8O4tD8DPmpeBz8eryWQFjb9FHzXiIH4pgSsQ18lUdlPTyzk8gMZleg7d2PaWoXD9wjkwc/HzlSa3aXstr/wDq0FPF/wAWBbNnP4df4R2R+FjIN2IWHUlHb5Z64SQUlRKHwwyOJLB5nHkrtZAGgcBNdG9kRAYMAJ3bJuGQuL5XM+qtdqWivYpL2BibjkDCpPt+s9/uMlC63U8k1HCC6SNh/Ef7q63ybGklNlbVsly0gEe4TOMy/pr1brYlcXJnjeeoq6RxbPQ1DC3qHNxhczr3BnDwWH3Xqy42mgqyTNSQPz13NCjFy7PdM1pcZbXT59Q3C7ejnsaX5x0WfgmVh2S1ktReawskL6cQYeB0BzwrQp66qtdZHW0LzFKw9fJw9Ck2bSdq0/G+K3UzIWvOXYHJXe+kYQqGXyUXf8lL0P8Aj2tMtPR+qqfUtvbKMR1LPhmizy0/4UiBVC2641OmrpHcKckgECSMdHtV4W2uhuNHFVQODo5WhzSF3HEcgsqvT9owsrHdUv8Ah1oWAVlbSKoIQhKAIKEFACSstWCstQBlB4QgoAjfjzd77UUwd+60fwlo/NJ5/wAlEde3J1iqWRwP2tmdjuweCU52anrHSV81I5vemql5cevxKtNex3v7Ya+47HujdlkMR3E8KCT7AltD2kHT9F3dwAbtHHHAUaornV6pvE90ljIgziFoHl6qLTVsutJKa3SRSwwxECZ0rNuPZT6nuNu06ymog6NpfhjRnqquVT81Tr/slqn4S2PVHAHADGOfNOkUIZ5LhlfEymdUCTGBnhKt17p62jErT8Q4IwvMeb4K3Gaku0/6NmnL80ds9QynjL3uwAmKovJdIQ3OEz6t1PT0u4TTsiYB+Z2FXtX2wabs73CeplqpG/lpxnP6qph8NkXdRgyf54R9st+GpdLzldLQ7HPKoOb9pyGGTbRaeDo8cGabBP6BbqP9p895+82GHu/SKo+L+oWm/wCLZvjtRE+vo9bL1fO+IceS77VdBK/Y9/Kq6x9u+i78GRT1M1snd+Woblv/AOhwpJHdIjPHUUVTDUQu5a+J4IIWTk8PkUr/AGRYrnXatJk4uM+MYKZ3HcSVirq+/DXbiOFzTXCitlM6puFXDSQjkvmftAH6qhVi2Sn4wTZJCMYR7ZsmaS3hM1c98Zz5KE6s/aJ0taBJDZ4Z7tO0kb/wRfUE8kKsrl+0NqS4yHwsFFRsJ4ayLfx9Supwv4zm3dyWiGefXHrZerLg38Ll0NcJG5aQcrze3tn1GD97NA/B5BhDf+lJ7B29U8UjG3agfj80kJzj9CrV/wDGMmC6Wxiz65ey4qumc6IkgfX0Un7Lb94epmsU7xjBlgyf5gKtrf2s6Mu8WGXdtO4/lnYWlRfVna5QaZljr9N19PV3KJx7ssyWM+p4z9FPw2Ll416i49EOVZXZD2ewGnIBwlZVL/s2drF+7T7PdTf/AA76qhna1ssLNgc1wzgjywroC9BRighCEoAgoQUAJKy1YKy1AGVh/wCHqsrjvFxhtNsqK6dwbHAwyEnpxygCE2mlqqWsuNLC9rZmVDnODneROVCtR0VxodSMq66cNYMgYPqpLoSGprjUXeqe8y1krpcOPRpOQEx9sE5jgc5vwuAyCFXl7Ah1fXyTWu4x0srRVTT91C4jIbgfiKgl57Mu1FkEOoRUQ10NOwy7o5dhaPcHqphoCwVt33VL/hjA3tc7zcT0wpLqe4XmSmbpuljNOyqi5meMg+yysvJya7UqltFmMU49ldUd47TL1peeooLQcNYdxMvxFo6kN6qqBrnVlNuh+2rlAGk7og8twfMYXrXTdWdPaelhdC1kscW0YHH1Cq/tA0za7joeer8JE24MzOJWjDjzyDjqrN99cfGM12xa4t7cSgLlebhcpTJWVdRUuPnI/KXR2uaoxuHdtIzn1XNTxh9VE09C5StjfgGAAAMLUorSWkivKb2N8NqpoW4cwSH1K2m3UjhzTNbn0OF1huFnCuKPRC97GeqtAJ3U7nDA/C7okW7Ul4sEzfB1s8JYeGtcQB+hT0WZBTHfKdse2QcE+Sgvx4Tjqa2PhZKPonDP2gtYR0Qg76mMgBb35jy4D2UHvGqLzqKpMt0uNVWvccjvHkgfQeSbhD+5d9j8+1ddkgEs5c4Z2dPqqVGFRU9wgiZ3za02dNJaQ4B03THAynOOlZGwBkbAPot4YAMLPlhaNa0Vn7NDoGk/FHGR/wAU219rhkaXsBjI9CnggpErAY3Z8wnySaBbImJXMOzO7BwFKtPaAud/DZXgRUx5Lj5j2THaLebnfaWiYOZp2s+mT1/kvUNLZILRQRxMjaO7bt4XNcxyKw9KP7L+LR8vcjX+yu2LTmsdV6a3EB8UNVCHdXNHBP8AVemQvKHZw6rpP2gLXLTRSdxU0ssM5aMjAGck/VermrQxLflqjN/sr2R8ZNGUIQrIwEFCCgBJWWrBWWoAyVAO1uolmttDZ43ECvqAJMD8jeT/AGU+J4VVa5vrbpqKmbSwVBht+5r5yz7tzjjIB88YSS9ASmxwR0dBGxuAA0Ks+02dlzuUFCz4zLIG49vNSdur4Kejc3eBtbgZ8lW0Oo4bhqCoulQ7MNMC2LI/E4+irSaXbAsTTkVJSUApomxtbENv1Rd2UZj7+RzPuskO9FB6HU1TUOLKKnBGSNznYC65rXdLrgV1Z9x1EUPGfqVnZPJ0Ur7mW68eyT6QxXG+VV1qnNZIW0zeAPmXNWU76ykkgcTtewtwPTCfKyxspS1kcYa0DotXgHAAALkcrlXbapJ+jTrxvCOjy3cKZ9pu0sD2bTFIRg/VP9PI2SIEHIIypn2taAll/wDM0MTi7GJ2AZz6FVhbbm6lf3M+SwcD+H2XoHG5kL61KLMbIpcJeiQIWqOqhmGWPDglmVg5JWqmmQaYpMmoJGlrG55ByV21t3hpWENO5/oFnRmk6/Xt9ZTx7hTtcHTTEcNb5j6qDIuhXBzk9JCwg5SSNUenq06SdcNn3ZlyB54x1+i4bHLslcw4BcvR120xRwUTLZHEPDsj2BnkG4VCau0lV6UuRcxrnUznbopB0I9Ficdy0MicobLluO4x2do5QmulvcZaBLkPxyuwV8DhkP8A6LoFJIonTggZPRctfUtpqdzi4BxGGj1WqpvEUI2jJz68LXp3Tt31zeI6Ska4sLgJJPyxN9So7bo1x8pPocoOXSJd2HaXkuuonXqaMmloslrscOkPRXvcD9w4nzK5NM2Gi0rZobVQs+7iHxO83u8yV0V7h4Y/ReW8zn/V5DkvS9HQY9PxwSJL2I7H3G9EsaXxiPa8gZAPUK3m8BU/2F/FXX2QdMxhXAu64vvHiY+T/wCjMoQELSIAQUIKAElZasFZagAPooxJYKi2TTSUUcNTTTvMj6aUZwT12nyUoWMIAqfWFssUlLKX2i5Uk7wR90wuBPthVLcNNVFloaaokpKumpppnRxCoBa55wSeCvWRaPQFVr250PiNLwVOMimqQ8n0yMKjmpqqTRJV+aKtsbgwgDgKa0DtzR5jChVkLQM+am9sAfCcHyXlmdJ+TbOopX9HFdXta8OcQAB5puZVwPPwSscfYpwv9iqLrFsglDM8KC3TQlfa4nTwyzd5nOQeE3ErrmvulpiWtolskQnjc18W9jhg/D1Cq3XfZDQ3F76+zvNNUu5fAR8Dvp6FPNpv91opnUtRWyRyeW/oVIKS4XWsjLu8p5R6Ob1XQYVWVjS86fRQulGa1M85VektQ2mZ0brVUyAfmYwuH8wuX7LvdQ7Y21VZJ44jcvTElZWxPAktkLwevdu6rogrqJpLqq1VcbccFhB5XQf5vIgu6+ym8WpvqRQumeyC+X+VslUx1HA44cX8u/kvRuiNB0mmLbHSUkG3aMudjlx9SVppNZWCkB7q3XKR0fXEYK6H9rFnpMukobhEPdi5rlc/PzF8ajpFmmqqp72PNw046eNzgzaceShF/wBKMrYH0tZTd7EfI9f0T+/tetzomvgtdylz/CACmqbtTgmqGRN01UvfJ03OWdiYmdW01HRZlZXJabKfvPYnVOnL7ZPtYejJBjH6pn/+H9Vxk/FBt9e9GFdF31Veqhj/AAum46cNBw8uyenoooYtRXamNVUzvpos429Bx7LsMPLz/HxkZ11dP6IbQ9kzY5muvd1iaAfiYw548+VYdo1FZbDR/Zmmbeap8Yw7uB1Pq5yiNPpC46nqGUNPWOmmkk52nhoz1KvLTGhLZoy1Q0UDWyVIGZZXfmPmq3K56rjq6W3/AET4tSfpEdsV1q7iwmqp300nmwjouy5FzKOQng481LYbdS5c4Nbn2Ua1uGQ255bwcFcdGxW3fYujT8fGO2SnsEg3W671eHYkqQwO8jgcq2sKCdjVrdbNBW8yAh9QXTuyPmPH9Ap35L1bj4eNMTmbpbm2YL2sGXOAHuksnjkOGSNd9DlRLWdxey+WW3CTZDUPc6XH5mjyXfcoYbVRmrpmMidH8RwccZxz69Vc2REhyslaqeTvYmPHm0FbSjYCSstWCstSgG4ZwjcFg/iQgDOQo7r21fbOk7lSbS5zoi5o9xypCkSM3tLSAWkYIUdsPKLQqemmeWbXOQW5OAOD9Qp7YqgOYBkFRPV9odpvVdfRBmyLvO9iHq13OR7J0sFY3cBnC8t5ahwnJNHS4tvlFMm1OW55XU6KOZha9rS08EFN8DuAcrqa/nquXbeyzNJjDfNA2u9RnfH3Un5Xs6tUDOnNQ6RuQhLPG0Uh+7mZx+hVtGfa7HGFl4gq2FjwHA+RW3xnNW409S7RSvx1JdEBrq2ooH0JqtP3IMqHhgmazczJ6dFKRT2maja98MzXHq0xO4WKyW7Wh1O6jaaqjhlEmxzjln0T3R6pbXMLo3s3DlzCOQvQcPkaMmHkn2ZNlUovWiKWdljbc6uAQygtwcGN3+Fw6ttlpdRyzsoKtxaCcMhcp3TXf94kftaHPPJA5Wq83eRtK4B3UEfVXX4/oh7IvpsWx+n6SaO01xe5gyDTnqtL45v9QU3daeqnA+ZjDVLqC6z/AGdA1ryAxuABwAuF94lkuzMyYLRjzQ5RQakxp1DT3iop3Rx2sUzcH45XgY/QdVGf9D1jKBj7jeTO2QZbTwMwC4+WVM75WT1cBjaS5zhgALTQwx2ujbLVOEk4/C3PDT6rM5DlK8eD8Xtk1WNKXs57Bp+g0hQmRkDGVk4y8jqFtdWd9IXZJz6por7tJX1Z2uzzyV1Rt7qMOJ5Xn2RZO6bsn+zZoq8Ed3iu7a7BxwoVqSSW9XKjtUDi+WpmbHtA9Tz/AET1XXQQxvAx6ZW3ses5v+sam/zRkwW8FkTiOHSHjj6DK1OFw3ZbFtCZlyjBovG1ULbdQU9HGAGQRtjAHTgLsPkkN4CUSV6lCPitHN/9K51oDVdoFmpg8tLKdzhg9MuTvqylfT2YumrXYGMAkDJyOFG9Uy9z2lwvdIGu8M3YT5ZOU7X62Q3Km7ysru/7sB7IWHgkcjKWQE4ojupISBj4B/0tx4XBZq1tXboJARnZgt+UrsLueEAL6oHCRuKU12SnAYLwHEFYMjUiT/cKSgDZv4QTla1kOwEAVp2zaXNfQQ3unYXT0Z2yBvV0Z/wVWNmrO7LcjzyCvSs8MdVDJDK0OjkaWuBHUFefdaaTqNHXhwaC6hneXQSY6fwlcpz3H+a+SJp4ORr7WSahrxJGPdOjJAQPVQW03QFrQXKS0dc13G7qvO8jH8WzbjJNDs9oePRNtZLNRPDwHGMeidYozKPhIQ6JrmOZIzc0+RVKKSBnPQ3eKrHwuAcPLzSqigpqlxeG928/nZwf1UbuVsmoJzU2+U56lh8vZbbbquF57qtcYXdMlX6ozh91T0RSin+h2it9TBJmOo3ezgtdyoa+pi2gx4+qcI5Ipo98NRHIMeTgtZna3P8AlXoc1mV/bsgeJCRzUdFXQU4jc9rR0znok/Y8bJ+/nqi49fhW2ouDWDrjhMtx1BDTscXStbgevKV8vm2/bsdDEhEdqivggb8LAMDqeSoZfL7JVT+Gp8vkeecdAm+s1DNd5BBRBwHRziegXXbqOOk5AzIfxPKeqpb87Xtj3qH4ndaqLw0AdJ+MnKVX1xbn0WmouIiYWlwz9VHbpeRgtaS55/C1nLj9E2vGlbPoTzS9i66eoulVDbqJjpamok2Ma31PmfYL0VojS0GkNPU1ui+J4G+Z/wA8h6n+ahXZB2dussIv13i/8nUt+7Y/nw7D/dWiOnovQeJ41UQUn7MbMyPklpCw5G4k4/skZUf1zfpdPacqaynOKjhkWfmK22UitO1GuEeq6upaHfu1O0cdc4SuyG3Vd+opqy6VEr9z8NaTwB6KHTMnNJVzV9W+omnBL3vPLvYKSdnur/sKhMDLbVT5IO1jVE5AW9BYfCNxS1EseTng+a11d2nsW11W8zQO6u82+6hc3bUyle/vdNX2NrOp8MSFEdV9t7b+ILXaLLdH1VSe6HeU5aA48An2QmBfkM7aiJksZBY9ocCPRbGuO4JtsNNNRWajp6j/AHmRND/+WOf6rvYcyN+qlQBIfjck5KJTiRyTu9koCslGSk7vZG72QArKbr/ZKLUFsloa2PfG8HkfiafUH1XdkoyVHZDyWmLGTi9o85ao0tcdD3FzJS6Wlc77qZo4cPf0KXbLzkAZ5V+3a1Ud6oZKKugZNDIMEHy9wqT1h2YXPTTn1tsD6yhByWt5kiHuPMLkeU4VdygvZqY2Z+pD3adQNa8BxyCpGLjSzx5a8KmKO9Fjtsm9jm9cjp9U709+DRgSf1XGZHHShL0aimpLon9bNTyNIBCht5pmEHABz7JDbuHjPeLElXHKPicimqUBNjKXT0ziIpntHsSkOud0a3LamT9SnJzYnZ88+a1mKIFXVrfaGy3+holr7xP8PiXcpENknneH1k7pAeSAnjEbSSAOEh9cxgPJCmjPXUUMexdPSxUoxGwNHsEqWr7odSmesvkUQO6XA9crRZrVftcVXcWSlmkjzh9Q8bYmfV3mpacS26RHKxR9mi+354LYKbc+d52sazlxPsFa3ZJ2USUTItQajhHinfFT0j+RF/E73T12fdj1u0pKy43CRtxuu3mR4+CI/wAA/urIc4uJJXX8dxUaVuS7M3IyPLpChgDhGSsDkI4W6ikKyFDu1OmfVaZwzoyZrnH0Cl25c9fSwXCklpalgfFI3BCGB5bqKt1ZdTTkkRMd+HKsjs5ayWtDXAFoPHKi/aPor/SN5hZSBz4ri/bA9xztPmFMdI9mlxtdLDWQXuUTPG7DowQ1QyAs8wRGMNAAGOehTHfbNQxxmtijjZPDlzXjA5CbK2y6wfCG018pGuHzQFcNltOp73UVNDfa+njhpXBv7uMmYfr0SCk60/XPuVpp6uT8cjAXZ9U5x/jb9VyUdOyjp44Im7Y42hrR7BdERzK36qePoQxM7Ezh7pG5E5++ete5KBs3I3LXuRuQBs3I3LXuRuQBs3HySXDPBSdyNyRpP2BGdTdnGn9TkzT0jaepI/34MNcfqOhVa3fsOvtFIX2mvgrIuobL8D8f9FXhuWMqlkcfTd+SJYXTj6Z5krdM6ss7iKmzVm354272kfomk3epgeWywTxuHk+Nw/svWJPqStLqWmkJMlPDJn54wVmz4Gp+iws6a6PKp1K1vUuB9MFIdqRzvwRyPz5NY4/9Beqfsq3Hk0FHn/0t/wAJUduoojmOjpmH2iA/so/8BBP2O+vmeXaWHU93yy22C41Dj0d3Ra3+ZUitPY5rm7lpr3U1qicOe9fveP0avRW4huBjHoFgHPkrVXDUx7GTzJy6Kz092DabtbmzXWSe8VLTkd6dsYP/ABHX9VYtFRU9BC2npII4IWDDWRtDQP0C245WQSFpV41cF9qKsrJM25wjcVr3e6N3up0NF7iFjJSdyNyUBWVkE59EjcjcgCJ9pOmZdRW6llphuqaKXvY2kfi9Qi16vp6Oghir6aqppGDa4OjPl7qV5SXMY8Yexrh7jKZKOwI67tCsLch1Tz7tIStJyOuVZW3VgeynlIjjDxjcB5p8dRUzgc00J+sYW1gDAA0AADAAGMJqh2KbcpcJ+9Z9VpySlwH75g91MIdroInHJYCSjw0PyBCEgB4aH5Ajw0PyBCEAHhofkCPDQ/IEIQAeGh+QI8ND8gQhAB4aH5Ajw0PyBCEAHhofkCPDQ/IEIQAeGh+QI8NF8gQhAB4aL5Ajw0XyBCEgGDTRfIEeGi+QIQlAz4aH5Ajw0PyBCEAHhofkCPDQ/IEIQAeGh+QI8ND8gQhAB4aH5Ajw0PyBCEAHhofkCPDQ/IEISAHhofkCGwRtdkMAKEJQP//Z";
+function cap(t,img,c,ms){
+ const d=document.createElement("div");d.className="cap";d.style.animationDuration=(ms||2600)+"ms";
+ if(img){const i=document.createElement("img");i.src=img;i.alt="";d.appendChild(i)}
+ const p=document.createElement("p");p.textContent=t;if(c)p.className=c;d.appendChild(p);fx.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
+function boomFx(){
+ const{r,cx,cy}=geo();
+ svg.classList.remove("shake");void svg.offsetWidth;svg.classList.add("shake");
+ const f=document.createElement("div");f.className="flash";fx.appendChild(f);setTimeout(()=>f.remove(),600);
+ P("💥",{x:cx,y:cy,s:Math.min(r.width,340),dx:0,dy:0,r:0,d:.9,c:"boom"});
+ for(let i=0;i<Math.ceil(14*Q);i++){const a=R(0,6.283),d=R(.1,.5)*Math.min(r.width,r.height);P("🔥",{x:cx,y:cy,s:R(30,60),dx:Math.cos(a)*d*1.4,dy:Math.sin(a)*d,r:R(-20,20),d:R(.9,1.5),w:R(0,.4)})}}
+function endRound(side){
+ if(!V.act)return;V.act=false;clearInterval(V.iv);done=true;blindUntil=0;$("vtools").hidden=true;draw();
+ const pw=(side=="bomb")==(V.role=="b"),timeout=side=="def"&&performance.now()-V.t0>=15000;
+ if(pw)V.p++;else V.c++;vbar();
+ if(side=="bomb"){boomFx();cap("你這不炸了嗎")}else cap("Nice defense",IMG,"bl");
+ const fin=V.p==3||V.c==3;
+ say((side=="bomb"?"💥 炸彈引爆！":"✅ 炸彈拆除！")+(timeout?"（時間到）":"")+(pw?"這回合你贏了。":"這回合電腦贏了。")+(fin?(V.p==3?"　對戰結果：你贏了！":"　對戰結果：電腦獲勝。"):""),pw?"ok":"bad");
+ V.phase=fin?"final":"over";$("nxt").textContent=fin?"回選單":"下一回合";$("nxt").hidden=false}
+addEventListener("keydown",e=>{if(!V.act||V.role!="d"||e.repeat)return;if(e.key=="1"){V.tool="cut";tsel()}else if(e.key=="2"){V.tool="fist";tsel()}else if(e.key=="3")doBlind()});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(!V.act)return;const t=b.dataset.t;if(t=="blind")doBlind();else{V.tool=t;tsel()}});
+$("clr").onclick=()=>{if(!done){wires=[];reset()}};
+$("home").onclick=()=>{stopVs();$("ttl").hidden=false;$("game").hidden=true;$("menu").hidden=false};
+$("nxt").onclick=()=>{if(mode=="v"){vsNext();return}if(mode=="e"){E=gen();start()}else if(L==MODE[mode].lv.length-1)$("home").onclick();else{L++;start()}};
+$("skip").onclick=()=>{E=gen();start()};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;L=0;score=0;solved=0;if(mode=="e")E=gen();$("menu").hidden=true;$("game").hidden=false;if(mode=="v")vsInit();else start()});
+</script>
+</body>
+</html>
